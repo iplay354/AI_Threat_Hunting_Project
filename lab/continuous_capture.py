@@ -1,4 +1,4 @@
-bô"""Read one tcpdump stream and publish complete PCAP files from the sensor."""
+"""Read one tcpdump stream and publish complete PCAP files from the sensor."""
 
 import os
 from pathlib import Path

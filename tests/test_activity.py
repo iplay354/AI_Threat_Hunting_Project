@@ -120,7 +120,7 @@ class ActivityTests(unittest.TestCase):
                           'public_positive': False, 'pcap_sha256': 'capture', 'source_row': 2}
             self.store.import_sensor_batch(run, model, {}, {}, windows_for_flows)
         self.add_event('auth', 21.5, source='alerts', kind='sshd', src='192.0.2.50', dst='198.51.100.10',
-                       message='Accepted password for chien from 192.0.2.50 port 46032 ssh2')
+                       message='Accepted password for labuser from 192.0.2.50 port 46032 ssh2')
         row, = self.store.recent_activity()
         self.assertEqual(row['unit_id'], 'sensor-stateful-0-10')
         rows = evidence(self.store, row['unit_id'], 'ssh')['rows']
