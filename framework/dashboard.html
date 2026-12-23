@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172735">
+  <title>Threat Hunting</title>
+  <link rel="stylesheet" href="/dashboard.css?v=lab-activity">
+  <script src="/dashboard.js?v=source-health" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Đến nội dung chính</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#overview">Threat Hunting</a>
+      <nav id="nav" aria-label="Điều hướng chính">
+        <a href="#overview" data-page="overview">Hoạt động</a>
+        <a href="#cases" data-page="cases">Điều tra</a>
+        <a href="#sources" data-page="sources">Nguồn dữ liệu</a>
+      </nav>
+      <span id="connection" class="connection" role="status">Đang kết nối</span>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="overview" class="page" aria-labelledby="overview-title">
+      <div class="page-head">
+        <div><h1 id="overview-title" tabindex="-1">Hoạt động gần đây</h1><p>Sự kiện từ mạng và máy đầu cuối.</p></div>
+        <button type="button" class="button" id="refresh-activity">Làm mới</button>
+      </div>
+      <div id="activity-health" class="health-line"><a href="#sources">Xem tình trạng nguồn dữ liệu</a></div>
+      <section class="panel" aria-labelledby="activity-title">
+        <div class="panel-head"><div><h2 id="activity-title">Nhật ký sự kiện</h2><p id="activity-status" role="status">Đang tải sự kiện…</p></div>
+          <label class="toggle"><input type="checkbox" id="activity-auto" checked> Tự cập nhật</label></div>
+        <form id="activity-filters" class="toolbar activity-filters" role="search" aria-label="Lọc sự kiện">
+          <label class="search-field">Tìm sự kiện<input type="search" name="search" maxlength="120" placeholder="IP, tên máy hoặc nội dung"></label>
+          <label>Phạm vi<select name="scope">
+            <option value="lab">Liên quan Kali</option><option value="all">Tất cả sự kiện</option>
+          </select></label>
+          <label>Nguồn<select name="source">
+            <option value="">Tất cả nguồn</option><option value="eve">Suricata</option>
+            <option value="archives">Wazuh Archives</option><option value="alerts">Wazuh Alerts</option>
+          </select></label>
+          <label>Thời gian<select name="period">
+            <option value="all">Tất cả thời gian</option><option value="15m">15 phút qua</option>
+            <option value="1h">1 giờ qua</option><option value="24h">24 giờ qua</option>
+          </select></label>
+          <button type="submit" class="button primary">Lọc</button>
+          <button type="reset" class="button">Xóa lọc</button>
+        </form>
+        <div id="activity-events"></div>
+        <div id="activity-pages" class="pagination" role="navigation" aria-label="Trang nhật ký sự kiện" hidden>
+          <button type="button" class="button" id="activity-prev">Trang trước</button>
+          <span id="activity-page" aria-live="polite"></span>
+          <button type="button" class="button" id="activity-next">Trang sau</button>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="priority-title">
+        <div class="panel-head"><h2 id="priority-title">Cần xem trước</h2><a href="#cases?status=priority&amp;sort=score">Xem hàng đợi ưu tiên</a></div>
+        <div id="priority-list"></div>
+      </section>
+    </section>
+
+    <section id="cases" class="page" aria-labelledby="cases-title" hidden>
+      <div id="case-queue" class="page">
+        <div class="page-head"><div><h1 id="cases-title" tabindex="-1">Điều tra</h1><p>Tra cứu theo cặp IP, thời điểm và tình trạng rà soát.</p></div></div>
+        <section class="panel" aria-labelledby="queue-title">
+          <div class="panel-head"><div><h2 id="queue-title">Cửa sổ quan sát</h2><p id="case-count" role="status"></p></div></div>
+          <form id="case-filters" class="toolbar case-filters" role="search" aria-label="Lọc cửa sổ">
+            <label class="search-field">Tìm hồ sơ<input type="search" name="search" maxlength="120" placeholder="IP nguồn, IP đích hoặc mã tra cứu"></label>
+            <label>Trạng thái<select name="status">
+              <option value="all">Tất cả</option><option value="priority">Ưu tiên chưa rà soát</option>
+              <option value="unreviewed">Chưa rà soát</option><option value="reviewed">Đã có kết luận</option>
+            </select></label>
+            <label>Sắp xếp<select name="sort">
+              <option value="recent">Mới nhất</option>
+              <option value="score">Điểm AI cao nhất</option>
+            </select></label>
+            <button class="button primary" type="submit">Lọc</button>
+            <button class="button" type="reset">Xóa lọc</button>
+          </form>
+          <div id="case-results"></div>
+          <div id="case-pages" class="pagination" hidden>
+            <button type="button" class="button" id="prev-page">Trước</button>
+            <span id="case-page"></span>
+            <button type="button" class="button" id="next-page">Tiếp</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="case-detail" class="page" hidden>
+        <a href="#cases" class="back">← Về danh sách điều tra</a>
+        <div class="page-head">
+          <div><h1 id="case-title" tabindex="-1">Chi tiết điều tra</h1><p id="case-time"></p></div>
+          <button id="go-review" class="button" type="button" hidden>Ghi kết luận</button>
+        </div>
+        <div id="case-state" role="status"></div>
+        <div id="case-content" class="page" hidden>
+          <dl id="case-summary" class="case-summary"></dl>
+          <details id="case-explanation" class="fold">
+            <summary>Vì sao có điểm AI này?</summary>
+            <div id="case-shap" class="panel-body stack"></div>
+          </details>
+          <div class="investigation-grid">
+            <div class="stack investigation-main">
+              <section class="panel" aria-labelledby="guidance-title">
+                <div class="panel-head"><h2 id="guidance-title">Gợi ý điều tra</h2></div>
+                <div id="case-guidance" class="panel-body stack"></div>
+              </section>
+              <section id="case-evidence" class="panel" aria-labelledby="evidence-title">
+                <div class="panel-head"><div><h2 id="evidence-title" tabindex="-1">Bằng chứng</h2><p id="evidence-status" role="status"></p></div></div>
+                <div class="toolbar evidence-toolbar">
+                  <label>Xem bằng chứng<select id="evidence-check" aria-describedby="evidence-note">
+                    <option id="evidence-suggested" value="" hidden disabled>Bằng chứng theo giả thuyết</option>
+                    <option value="network">Suricata</option><option value="endpoint">Wazuh</option>
+                    <option value="flows">Flow PCAP</option>
+                  </select></label>
+                  <p id="evidence-note" class="subtle" hidden></p>
+                </div>
+                <div id="evidence-rows"></div>
+                <details class="inside-fold" id="evidence-query" hidden>
+                  <summary>Truy vấn và tham số</summary>
+                  <div class="panel-body stack"><pre id="evidence-sql"></pre><pre id="evidence-params"></pre></div>
+                </details>
+              </section>
+            </div>
+            <div class="stack review-side">
+              <section class="panel" aria-labelledby="review-title">
+                <div class="panel-head"><h2 id="review-title" tabindex="-1">Ghi kết luận</h2></div>
+                <form id="review-form" class="panel-body stack">
+                  <label>Giả thuyết<textarea id="hypothesis" rows="3" placeholder="Điều bạn muốn xác minh"></textarea></label>
+                  <label>Kết luận<select id="verdict" required>
+                    <option value="">Chọn kết luận</option><option value="benign">Hoạt động hợp lệ</option>
+                    <option value="confirmed_threat">Xác nhận mối đe dọa</option>
+                    <option value="insufficient_evidence">Chưa đủ bằng chứng</option>
+                  </select></label>
+                  <label>Căn cứ<textarea id="notes" rows="4" required placeholder="Bản ghi hoặc dấu vết đã kiểm tra"></textarea></label>
+                  <label>Người phân tích<input id="analyst" type="text" required autocomplete="name" placeholder="Tên người rà soát"></label>
+                  <div class="form-actions"><button id="save-review" class="button primary" type="submit">Lưu kết luận</button><span id="review-status" role="status"></span></div>
+                </form>
+              </section>
+              <section class="panel" aria-labelledby="history-title">
+                <div class="panel-head"><h2 id="history-title">Lịch sử rà soát</h2></div>
+                <div id="review-history"></div>
+              </section>
+            </div>
+          </div>
+          <details class="fold"><summary>Thông tin truy vết</summary><div id="case-reference" class="panel-body"></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="sources" class="page" aria-labelledby="sources-title" hidden>
+      <div class="page-head"><div><h1 id="sources-title" tabindex="-1">Nguồn dữ liệu</h1><p>Tình trạng bộ thu và dữ liệu trong kho.</p></div><button id="refresh-sources" class="button" type="button">Làm mới</button></div>
+      <section class="panel" aria-labelledby="collector-title">
+        <div class="panel-head"><h2 id="collector-title">Bộ thu log</h2><span id="collector-status" class="tag"></span></div>
+        <div id="source-list"></div>
+      </section>
+      <section class="panel" aria-labelledby="model-title">
+        <div class="panel-head"><h2 id="model-title">Thông tin chấm điểm</h2></div>
+        <div id="model-settings" class="panel-body"></div>
+        <details id="model-evaluation" class="inside-fold"><summary>Đánh giá mô hình trên CICIDS2017</summary><div id="model-results" class="panel-body"></div></details>
+      </section>
+      <section class="panel" aria-labelledby="query-title">
+        <div class="panel-head"><h2 id="query-title">Truy vấn dữ liệu</h2></div>
+        <form id="query-form" class="panel-body stack">
+          <label>SQL chỉ đọc<textarea id="sql" rows="5" spellcheck="false" required>SELECT event_time, source, host, event_type
+FROM events
+ORDER BY event_time DESC
+LIMIT 30</textarea></label>
+          <div class="form-actions"><button id="run-query" class="button primary" type="submit">Chạy truy vấn</button><span id="query-status" role="status"></span></div>
+        </form>
+        <div id="query-results"></div>
+      </section>
+    </section>
+    <dialog id="record-dialog" aria-labelledby="record-title">
+      <header class="panel-head"><div><h2 id="record-title">Bản ghi gốc</h2><p id="record-caption"></p></div><form method="dialog"><button class="button" type="submit">Đóng</button></form></header>
+      <div id="record-body" class="panel-body stack"></div>
+    </dialog>
+  </main>
+</body>
+</html>

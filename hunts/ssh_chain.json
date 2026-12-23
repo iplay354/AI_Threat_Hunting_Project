@@ -1,0 +1,67 @@
+{
+  "hypothesis": "Các lần xác thực SSH sai được nối tiếp bằng phiên đăng nhập khóa hợp lệ và ghi tệp trên cùng máy đích.",
+  "unit_id": "TH3-20261112T010738Z-test-004",
+  "window_utc": [
+    "2026-11-12T01:18:02.954761+00:00",
+    "2026-11-12T01:18:22.955694+00:00"
+  ],
+  "queries": [
+    {
+      "name": "flows",
+      "sql": "SELECT flow_id,start,src_ip,dst_ip,src_port,dst_port,score,public_positive,pcap_sha256,source_row FROM flows WHERE start>=? AND start<? AND ((src_ip=? AND dst_ip=?) OR (src_ip=? AND dst_ip=?)) ORDER BY start",
+      "params": [
+        1794446282.9547613,
+        1794446302.9556944,
+        "192.0.2.50",
+        "198.51.100.10",
+        "198.51.100.10",
+        "192.0.2.50"
+      ],
+      "rows": 4
+    },
+    {
+      "name": "network_events",
+      "sql": "SELECT event_id,source,event_time,event_type,src_ip,dst_ip,rule_id,rule_level,body FROM events WHERE source='eve' AND event_time>=? AND event_time<? AND ((src_ip=? AND dst_ip=?) OR (src_ip=? AND dst_ip=?)) ORDER BY event_time",
+      "params": [
+        1794446282.9547613,
+        1794446302.9556944,
+        "192.0.2.50",
+        "198.51.100.10",
+        "198.51.100.10",
+        "192.0.2.50"
+      ],
+      "rows": 8
+    },
+    {
+      "name": "endpoint_events",
+      "sql": "SELECT event_id,source,event_time,collected_time,event_type,host,rule_id,rule_level,process_guid,process_id,body FROM events WHERE source IN ('archives','alerts') AND event_time>=? AND event_time<? AND (body LIKE ? OR body LIKE ? OR body LIKE ?) ORDER BY event_time",
+      "params": [
+        1794446282.7047613,
+        1794446303.9556944,
+        "%TH3-20261112T010738Z-test-004%",
+        "%192.0.2.50%",
+        "%198.51.100.10%"
+      ],
+      "rows": 104
+    },
+    {
+      "name": "audit_file_pivot",
+      "sql": "SELECT event_id,source,event_time,event_type,host,rule_id,body FROM events WHERE source='archives' AND event_time>=? AND event_time<? AND (json_extract(body,'$.event.data.audit.key')='th_lab_file' OR json_extract(body,'$.event.syscheck.path')='/opt/th-lab/watch/actions.jsonl') ORDER BY event_time",
+      "params": [
+        1794446282.7047613,
+        1794446303.9556944
+      ],
+      "rows": 2
+    },
+    {
+      "name": "unalerted_sysmon",
+      "sql": "SELECT a.event_id,a.event_time,a.event_type,a.process_guid,a.body FROM events a WHERE a.source='archives' AND a.event_time>=? AND a.event_time<? AND a.event_type IN ('Sysmon 1','Sysmon 3','Sysmon 11') AND NOT EXISTS (SELECT 1 FROM events b WHERE b.source='alerts' AND json_extract(b.body,'$.event.data.win.system.computer')=json_extract(a.body,'$.event.data.win.system.computer') AND json_extract(b.body,'$.event.data.win.system.channel')=json_extract(a.body,'$.event.data.win.system.channel') AND json_extract(b.body,'$.event.data.win.system.eventRecordID')=json_extract(a.body,'$.event.data.win.system.eventRecordID')) ORDER BY a.event_time",
+      "params": [
+        1794446282.7047613,
+        1794446303.9556944
+      ],
+      "rows": 0
+    }
+  ],
+  "conclusion": "Xác nhận ba mật khẩu cố ý sai bị từ chối, sau đó đăng nhập bằng khóa đã cấp và ghi fixture. Auditd serial 242 ghi openat thành công, auid 1001, PID 2968 và đúng đường dẫn; bản ghi fixture có cùng PID và mã lượt. Điểm 0,028724 không được ưu tiên. Không kết luận đã đoán đúng mật khẩu."
+}

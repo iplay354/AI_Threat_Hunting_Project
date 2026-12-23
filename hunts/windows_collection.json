@@ -1,0 +1,107 @@
+{
+  "hypothesis": "Windows chạy chuỗi lệnh khảo sát thông tin cục bộ, tạo tệp rồi chuyển tệp mẫu sang Kali.",
+  "unit_id": "TH3-20261112T010738Z-test-005",
+  "window_utc": [
+    "2026-11-12T01:18:24.958846+00:00",
+    "2026-11-12T01:18:44.959241+00:00"
+  ],
+  "queries": [
+    {
+      "name": "flows",
+      "sql": "SELECT flow_id,start,src_ip,dst_ip,src_port,dst_port,score,public_positive,pcap_sha256,source_row FROM flows WHERE start>=? AND start<? AND ((src_ip=? AND dst_ip=?) OR (src_ip=? AND dst_ip=?)) ORDER BY start",
+      "params": [
+        1794446304.958846,
+        1794446324.9592416,
+        "198.51.100.20",
+        "192.0.2.50",
+        "192.0.2.50",
+        "198.51.100.20"
+      ],
+      "rows": 2
+    },
+    {
+      "name": "network_events",
+      "sql": "SELECT event_id,source,event_time,event_type,src_ip,dst_ip,rule_id,rule_level,body FROM events WHERE source='eve' AND event_time>=? AND event_time<? AND ((src_ip=? AND dst_ip=?) OR (src_ip=? AND dst_ip=?)) ORDER BY event_time",
+      "params": [
+        1794446304.958846,
+        1794446324.9592416,
+        "198.51.100.20",
+        "192.0.2.50",
+        "192.0.2.50",
+        "198.51.100.20"
+      ],
+      "rows": 4
+    },
+    {
+      "name": "endpoint_events",
+      "sql": "SELECT event_id,source,event_time,collected_time,event_type,host,rule_id,rule_level,process_guid,process_id,body FROM events WHERE source IN ('archives','alerts') AND event_time>=? AND event_time<? AND (body LIKE ? OR body LIKE ? OR body LIKE ?) ORDER BY event_time",
+      "params": [
+        1794446304.708846,
+        1794446325.9592416,
+        "%TH3-20261112T010738Z-test-005%",
+        "%198.51.100.20%",
+        "%192.0.2.50%"
+      ],
+      "rows": 19
+    },
+    {
+      "name": "audit_file_pivot",
+      "sql": "SELECT event_id,source,event_time,event_type,host,rule_id,body FROM events WHERE source='archives' AND event_time>=? AND event_time<? AND (json_extract(body,'$.event.data.audit.key')='th_lab_file' OR json_extract(body,'$.event.syscheck.path')='/opt/th-lab/watch/actions.jsonl') ORDER BY event_time",
+      "params": [
+        1794446304.708846,
+        1794446325.9592416
+      ],
+      "rows": 0
+    },
+    {
+      "name": "process_guid_pivot_1_{796c7d14-13e2-6af5-9d01-000000000400}",
+      "sql": "SELECT event_id,source,event_time,event_type,host,process_guid,process_id,body FROM events WHERE source='archives' AND event_time>=? AND event_time<? AND body LIKE ? ORDER BY event_time",
+      "params": [
+        1794446304.708846,
+        1794446325.9592416,
+        "%{796c7d14-13e2-6af5-9d01-000000000400}%"
+      ],
+      "rows": 5
+    },
+    {
+      "name": "process_guid_pivot_2_{796c7d14-13e3-6af5-9e01-000000000400}",
+      "sql": "SELECT event_id,source,event_time,event_type,host,process_guid,process_id,body FROM events WHERE source='archives' AND event_time>=? AND event_time<? AND body LIKE ? ORDER BY event_time",
+      "params": [
+        1794446304.708846,
+        1794446325.9592416,
+        "%{796c7d14-13e3-6af5-9e01-000000000400}%"
+      ],
+      "rows": 2
+    },
+    {
+      "name": "process_guid_pivot_2_{796c7d14-13e3-6af5-9f01-000000000400}",
+      "sql": "SELECT event_id,source,event_time,event_type,host,process_guid,process_id,body FROM events WHERE source='archives' AND event_time>=? AND event_time<? AND body LIKE ? ORDER BY event_time",
+      "params": [
+        1794446304.708846,
+        1794446325.9592416,
+        "%{796c7d14-13e3-6af5-9f01-000000000400}%"
+      ],
+      "rows": 2
+    },
+    {
+      "name": "process_guid_pivot_2_{796c7d14-13e4-6af5-a001-000000000400}",
+      "sql": "SELECT event_id,source,event_time,event_type,host,process_guid,process_id,body FROM events WHERE source='archives' AND event_time>=? AND event_time<? AND body LIKE ? ORDER BY event_time",
+      "params": [
+        1794446304.708846,
+        1794446325.9592416,
+        "%{796c7d14-13e4-6af5-a001-000000000400}%"
+      ],
+      "rows": 2
+    },
+    {
+      "name": "unalerted_sysmon",
+      "sql": "SELECT a.event_id,a.event_time,a.event_type,a.process_guid,a.body FROM events a WHERE a.source='archives' AND a.event_time>=? AND a.event_time<? AND a.event_type IN ('Sysmon 1','Sysmon 3','Sysmon 11') AND NOT EXISTS (SELECT 1 FROM events b WHERE b.source='alerts' AND json_extract(b.body,'$.event.data.win.system.computer')=json_extract(a.body,'$.event.data.win.system.computer') AND json_extract(b.body,'$.event.data.win.system.channel')=json_extract(a.body,'$.event.data.win.system.channel') AND json_extract(b.body,'$.event.data.win.system.eventRecordID')=json_extract(a.body,'$.event.data.win.system.eventRecordID')) ORDER BY a.event_time",
+      "params": [
+        1794446304.708846,
+        1794446325.9592416
+      ],
+      "rows": 5
+    }
+  ],
+  "conclusion": "Xác nhận PowerShell PID 2300, GUID 9d01 sinh whoami, hostname và curl. Event 3 của curl có GUID bằng 0; liên kết mạng dựa thêm PID 2200, image, thời gian, IP/cổng và Event 1. POST tới Kali có mã lượt và 65.536 byte, khớp SHA-256 402e3a0355eff6274a537f78669c7119ea14f453f71a6e8e64323cad717fd066. NOT EXISTS xác định 5 sự kiện Sysmon ngoài alerts; cửa sổ vẫn có alert Suricata. Điểm 0,002462 thấp. FileCreate chỉ được kiểm chứng trong demo sau sửa cấu hình, không bổ sung ngược vào test. Không xác nhận dữ liệu nhạy cảm hoặc khai thác Windows."
+}

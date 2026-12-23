@@ -1,0 +1,67 @@
+{
+  "hypothesis": "Nguồn 192.0.2.50 khảo sát nhiều dịch vụ trên Ubuntu 198.51.100.10 trong thời gian ngắn.",
+  "unit_id": "TH3-20261112T010738Z-test-008",
+  "window_utc": [
+    "2026-11-12T01:19:30.966495+00:00",
+    "2026-11-12T01:19:50.968449+00:00"
+  ],
+  "queries": [
+    {
+      "name": "flows",
+      "sql": "SELECT flow_id,start,src_ip,dst_ip,src_port,dst_port,score,public_positive,pcap_sha256,source_row FROM flows WHERE start>=? AND start<? AND ((src_ip=? AND dst_ip=?) OR (src_ip=? AND dst_ip=?)) ORDER BY start",
+      "params": [
+        1794446370.9664958,
+        1794446390.968449,
+        "192.0.2.50",
+        "198.51.100.10",
+        "198.51.100.10",
+        "192.0.2.50"
+      ],
+      "rows": 22
+    },
+    {
+      "name": "network_events",
+      "sql": "SELECT event_id,source,event_time,event_type,src_ip,dst_ip,rule_id,rule_level,body FROM events WHERE source='eve' AND event_time>=? AND event_time<? AND ((src_ip=? AND dst_ip=?) OR (src_ip=? AND dst_ip=?)) ORDER BY event_time",
+      "params": [
+        1794446370.9664958,
+        1794446390.968449,
+        "192.0.2.50",
+        "198.51.100.10",
+        "198.51.100.10",
+        "192.0.2.50"
+      ],
+      "rows": 29
+    },
+    {
+      "name": "endpoint_events",
+      "sql": "SELECT event_id,source,event_time,collected_time,event_type,host,rule_id,rule_level,process_guid,process_id,body FROM events WHERE source IN ('archives','alerts') AND event_time>=? AND event_time<? AND (body LIKE ? OR body LIKE ? OR body LIKE ?) ORDER BY event_time",
+      "params": [
+        1794446370.7164958,
+        1794446391.968449,
+        "%TH3-20261112T010738Z-test-008%",
+        "%192.0.2.50%",
+        "%198.51.100.10%"
+      ],
+      "rows": 81
+    },
+    {
+      "name": "audit_file_pivot",
+      "sql": "SELECT event_id,source,event_time,event_type,host,rule_id,body FROM events WHERE source='archives' AND event_time>=? AND event_time<? AND (json_extract(body,'$.event.data.audit.key')='th_lab_file' OR json_extract(body,'$.event.syscheck.path')='/opt/th-lab/watch/actions.jsonl') ORDER BY event_time",
+      "params": [
+        1794446370.7164958,
+        1794446391.968449
+      ],
+      "rows": 0
+    },
+    {
+      "name": "unalerted_sysmon",
+      "sql": "SELECT a.event_id,a.event_time,a.event_type,a.process_guid,a.body FROM events a WHERE a.source='archives' AND a.event_time>=? AND a.event_time<? AND a.event_type IN ('Sysmon 1','Sysmon 3','Sysmon 11') AND NOT EXISTS (SELECT 1 FROM events b WHERE b.source='alerts' AND json_extract(b.body,'$.event.data.win.system.computer')=json_extract(a.body,'$.event.data.win.system.computer') AND json_extract(b.body,'$.event.data.win.system.channel')=json_extract(a.body,'$.event.data.win.system.channel') AND json_extract(b.body,'$.event.data.win.system.eventRecordID')=json_extract(a.body,'$.event.data.win.system.eventRecordID')) ORDER BY a.event_time",
+      "params": [
+        1794446370.7164958,
+        1794446391.968449
+      ],
+      "rows": 0
+    }
+  ],
+  "conclusion": "Xác nhận khảo sát 22 cổng Ubuntu trong lab. Nmap ghi cổng 22, 8080, 8081 và 8082 mở; PCAP/CIC có 22 flow; EVE có 7 alert SID 1000001 của luật SYN lab. Điểm 0,190924 vượt mức ưu tiên nhưng dưới 0,71. Chưa có bằng chứng khai thác hoặc chiếm quyền."
+}

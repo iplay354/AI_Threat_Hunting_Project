@@ -1,0 +1,14 @@
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <CheckRevocation/>
+  <EventFiltering>
+    <ProcessCreate onmatch="exclude" />
+    <NetworkConnect onmatch="include">
+      <DestinationIp condition="begin with">192.168.</DestinationIp>
+    </NetworkConnect>
+    <FileCreate onmatch="include">
+      <TargetFilename condition="begin with">C:\THLab\</TargetFilename>
+      <TargetFilename condition="begin with">C:\ProgramData\THLabFinal\</TargetFilename>
+    </FileCreate>
+  </EventFiltering>
+</Sysmon>

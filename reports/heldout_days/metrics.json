@@ -1,0 +1,194 @@
+{
+  "protocol": "heldout_days",
+  "seed": 42,
+  "partition_sizes": [
+    98820,
+    32940,
+    88593
+  ],
+  "feature_overlap_count": 0,
+  "selected_features": [
+    "Init_Win_bytes_forward",
+    "Flow IAT Max",
+    "PSH Flag Count",
+    "min_seg_size_forward",
+    "Flow Duration",
+    "Destination Port",
+    "Idle Mean",
+    "Fwd IAT Max",
+    "Fwd IAT Total",
+    "Max Packet Length",
+    "Packet Length Mean",
+    "Idle Min",
+    "Bwd IAT Total",
+    "ACK Flag Count",
+    "Packet Length Std",
+    "Flow IAT Mean",
+    "Average Packet Size",
+    "Packet Length Variance",
+    "Flow IAT Std",
+    "Idle Max",
+    "Bwd Packet Length Max",
+    "Bwd Packet Length Std",
+    "Avg Bwd Segment Size",
+    "Min Packet Length",
+    "Fwd PSH Flags"
+  ],
+  "feature_importance": {
+    "Init_Win_bytes_forward": 0.08073930334447199,
+    "Flow IAT Max": 0.05206741670716259,
+    "PSH Flag Count": 0.051960992934687276,
+    "min_seg_size_forward": 0.04462704088728569,
+    "Flow Duration": 0.040953273442561965,
+    "Destination Port": 0.03986151259770867,
+    "Idle Mean": 0.032678562580709225,
+    "Fwd IAT Max": 0.03215709763981732,
+    "Fwd IAT Total": 0.031556877748325905,
+    "Max Packet Length": 0.02821905327096823,
+    "Packet Length Mean": 0.025681981873046385,
+    "Idle Min": 0.02537041008704275,
+    "Bwd IAT Total": 0.02391552696561213,
+    "ACK Flag Count": 0.022996568911020466,
+    "Packet Length Std": 0.021932713718906205,
+    "Flow IAT Mean": 0.02186513369369019,
+    "Average Packet Size": 0.021533159963619593,
+    "Packet Length Variance": 0.021021937317373937,
+    "Flow IAT Std": 0.020332824632237678,
+    "Idle Max": 0.020056892629255346,
+    "Bwd Packet Length Max": 0.019633558845336404,
+    "Bwd Packet Length Std": 0.017968804220748386,
+    "Avg Bwd Segment Size": 0.017163870046520844,
+    "Min Packet Length": 0.016929502541081894,
+    "Fwd PSH Flags": 0.01613766313038386
+  },
+  "partition_sources": [
+    {
+      "Wednesday-workingHours.pcap_ISCX.csv": 45769,
+      "Tuesday-WorkingHours.pcap_ISCX.csv": 27702,
+      "Monday-WorkingHours.pcap_ISCX.csv": 25349
+    },
+    {
+      "Wednesday-workingHours.pcap_ISCX.csv": 15031,
+      "Tuesday-WorkingHours.pcap_ISCX.csv": 9330,
+      "Monday-WorkingHours.pcap_ISCX.csv": 8579
+    },
+    {
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": 21994,
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": 21320,
+      "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv": 18268,
+      "Friday-WorkingHours-Morning.pcap_ISCX.csv": 13948,
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": 13063
+    }
+  ],
+  "partition_labels": [
+    {
+      "BENIGN": 67600,
+      "DoS Hulk": 8712,
+      "DoS GoldenEye": 7692,
+      "FTP-Patator": 4446,
+      "DoS slowloris": 4016,
+      "DoS Slowhttptest": 3946,
+      "SSH-Patator": 2401,
+      "Heartbleed": 7
+    },
+    {
+      "BENIGN": 22533,
+      "DoS Hulk": 2869,
+      "DoS GoldenEye": 2590,
+      "FTP-Patator": 1487,
+      "DoS slowloris": 1357,
+      "DoS Slowhttptest": 1282,
+      "SSH-Patator": 818,
+      "Heartbleed": 4
+    },
+    {
+      "BENIGN": 55662,
+      "DDoS": 15000,
+      "PortScan": 13799,
+      "Bot": 1953,
+      "Web Attack - Brute Force": 1470,
+      "Web Attack - XSS": 652,
+      "Infiltration": 36,
+      "Web Attack - Sql Injection": 21
+    }
+  ],
+  "models": {
+    "xgboost_smote": {
+      "validation": {
+        "n": 32940,
+        "threshold": 0.6499999999999999,
+        "tn": 22511,
+        "fp": 22,
+        "fn": 9,
+        "tp": 10398,
+        "precision": 0.9978886756238003,
+        "recall": 0.9991351974632459,
+        "f1": 0.9985115475104431,
+        "fpr": 0.0009763458039320108,
+        "average_precision": 0.9999339449251423,
+        "roc_auc": 0.9999735310219302,
+        "f1_bootstrap_95": [
+          0.9979715583129004,
+          0.9990204453924368
+        ]
+      },
+      "test": {
+        "n": 88593,
+        "threshold": 0.6499999999999999,
+        "tn": 55593,
+        "fp": 69,
+        "fn": 23276,
+        "tp": 9655,
+        "precision": 0.9929041546688605,
+        "recall": 0.2931887886793599,
+        "f1": 0.4527019106787012,
+        "fpr": 0.0012396248787323488,
+        "average_precision": 0.8067133707053358,
+        "roc_auc": 0.8477039432731117,
+        "f1_bootstrap_95": [
+          0.44687978337745327,
+          0.4586799806519036
+        ]
+      },
+      "training_seconds": 8.693191399997886,
+      "training_rows_after_resampling": 135200,
+      "test_batch_seconds": 0.27583990000130143,
+      "test_rows_per_second": 321175.4354594169,
+      "rss_mb_after_fit": 393.2421875,
+      "per_attack_recall": {
+        "BENIGN": {
+          "n": 55662,
+          "positive_prediction_rate": 0.0012396248787323488
+        },
+        "Bot": {
+          "n": 1953,
+          "positive_prediction_rate": 0.0
+        },
+        "DDoS": {
+          "n": 15000,
+          "positive_prediction_rate": 0.6331333333333333
+        },
+        "Infiltration": {
+          "n": 36,
+          "positive_prediction_rate": 0.0
+        },
+        "PortScan": {
+          "n": 13799,
+          "positive_prediction_rate": 0.008551344300311617
+        },
+        "Web Attack - Brute Force": {
+          "n": 1470,
+          "positive_prediction_rate": 0.0027210884353741495
+        },
+        "Web Attack - Sql Injection": {
+          "n": 21,
+          "positive_prediction_rate": 0.6666666666666666
+        },
+        "Web Attack - XSS": {
+          "n": 652,
+          "positive_prediction_rate": 0.03374233128834356
+        }
+      }
+    }
+  }
+}

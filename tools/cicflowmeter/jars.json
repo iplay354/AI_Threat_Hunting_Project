@@ -1,0 +1,32 @@
+[
+  {
+    "name": "commons-math3-3.5.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-math3/3.5/commons-math3-3.5.jar",
+    "bytes": 2038489,
+    "sha256": "dcf9768726b82e8d7b8a928447b08bca7cfe2773d5120a63a41ec224207c1a29"
+  },
+  {
+    "name": "commons-lang3-3.6.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.6/commons-lang3-3.6.jar",
+    "bytes": 494856,
+    "sha256": "89c27f03fff18d0b06e7afd7ef25e209766df95b6c1269d6c3ebbdea48d5f284"
+  },
+  {
+    "name": "slf4j-api-1.7.25.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.jar",
+    "bytes": 41203,
+    "sha256": "18c4a0095d5c1da6b817592e767bb23d29dd2f560ad74df75ff3961dbde25b79"
+  },
+  {
+    "name": "slf4j-simple-1.7.25.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-simple/1.7.25/slf4j-simple-1.7.25.jar",
+    "bytes": 15257,
+    "sha256": "0966e86fffa5be52d3d9e7b89dd674d98a03eed0a454fbaf7c1bd9493bd9d874"
+  },
+  {
+    "name": "tika-core-1.17.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/apache/tika/tika-core/1.17/tika-core-1.17.jar",
+    "bytes": 663109,
+    "sha256": "77c0a63d7693dc968553f92ef061469979b04d458bb11996d7738c45c5f66b5c"
+  }
+]
